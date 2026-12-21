@@ -1,0 +1,13 @@
+# CPU sürümü torch için: --index-url https://download.pytorch.org/whl/cpu (setup.ps1 halleder)
+numpy<2
+librosa==0.10.2.post1
+soundfile>=0.12
+demucs==4.0.1
+onnxruntime>=1.17
+pretty_midi==0.2.10
+mir_eval
+resampy
+scipy
+scikit-learn
+typing_extensions
+setuptools<81  # resampy pkg_resources kullanıyor

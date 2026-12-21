@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Akor Defteri</title>
+<link rel="stylesheet" href="css/app.css">
+<script>try{var th=localStorage.getItem('akorTema');if(th)document.documentElement.dataset.theme=th}catch(e){}</script>
+</head>
+<body>
+
+<div class="drawer" id="drawer" hidden>
+  <div class="side" role="dialog" aria-label="Menü">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <b style="font:700 26px 'Times New Roman',serif">Akor defteri</b>
+      <button id="close" aria-label="Menüyü kapat">✕</button>
+    </div>
+    <nav class="nav" aria-label="Sayfalar">
+      <button id="goA"><span aria-hidden="true">✎</span><b>Şarkı yaz</b><i>Akorlar, öneriler</i></button>
+      <button id="goS"><span aria-hidden="true">♪</span><b>Solo</b><i>Şarkına solo, tarz seç</i></button>
+      <button id="goG"><span aria-hidden="true">🧭</span><b>Kılavuz</b><i>Armoniyi adım adım oku</i></button>
+      <button id="goT"><span aria-hidden="true">🎧</span><b>Transkript</b><i>Şarkıdan melodi, bas, akor</i></button>
+    </nav>
+    <h3>Şarkılarım</h3>
+    <div class="dl" id="mysongs"></div>
+    <div class="bar" style="margin-top:4px"><button id="newsong">+ Yeni boş şarkı</button><button id="delsong">Bu şarkıyı sil</button></div>
+    <h3>Deşifreler <span class="cnt">yüklediğin şarkılar</span></h3>
+    <div class="dl" id="lib"></div>
+    <h3>Standartlar <span class="cnt">caz standartları</span></h3>
+    <div class="sub help" style="font-size:12px;margin-bottom:8px">Dokun: Kılavuz’da armonisini oku. Kendi kopyanı Kılavuz’daki <b>Şarkılarıma al</b> açar.</div>
+    <div class="dl" id="stds"></div>
+    <h3>Gitar sesi</h3>
+    <select id="tone3" aria-label="Gitar sesi"></select>
+    <h3>Görünüm</h3>
+    <select id="theme" aria-label="Görünüm"><option value="">Cihaza göre (otomatik)</option><option value="light">☀ Gündüz</option><option value="dark">🌙 Gece modu</option></select>
+    <h3>Bulut kayıt</h3>
+    <div id="cloud"></div>
+    <div class="sub" style="font-size:11px;margin-top:14px">Ses örnekleri: archtop gitar ve kontrbas Karoryfer Samples (Shinyguitar, Meatbass; CC0), elektro/naylon gitar tonejs-instruments (MIT), oda yankısı Voxengo “Ruby Room”.</div>
+  </div>
+  <div class="shade" id="shade"></div>
+</div>
+
+<div class="wrap">
+<div class="top">
+  <button class="burger" id="menu" aria-label="Menüyü aç">☰</button>
+  <input id="title" class="ttl" type="text" aria-label="Şarkı adı">
+  <b id="pgname" class="ttl pgname" hidden>Transkript</b>
+  <audio id="recaudio" preload="none"></audio>
+</div>
+<div class="bar songbar" style="margin-top:4px">
+  <span class="sub">Ton</span>
+  <select id="kt" aria-label="Ton"></select>
+  <select id="km" aria-label="Mod"><option value="min">minör</option><option value="maj">majör</option></select>
+  <span id="saved" class="sub"></span>
+</div>
+<div id="tbar" class="tbar playbar" role="toolbar" aria-label="Çalma">
+ <button id="tplay" class="pri" title="Çal / durdur (boşluk · iki kez boşluk: baştan)" aria-label="Çal">▶</button>
+ <div class="tpos" id="tposw"><input id="tpos" type="range" min="0" max="0" step="any" value="0" aria-label="Konum"><span id="tposv"></span></div>
+ <span id="tloop" class="tloop" hidden title="Bu aralık tekrar tekrar çalar">🔁 <b id="tloopv"></b><button id="tloopx" aria-label="Döngüyü kaldır">✕</button></span>
+ <button id="thelp" title="Açıklamaları göster / gizle" aria-label="Açıklamalar" aria-pressed="false">?</button>
+</div>
+<div id="tbar2" class="tb2" role="toolbar" aria-label="Çalma ayarları">
+  <span id="tsrc" class="seg tseg" role="group" aria-label="Ne çalsın" hidden><button data-src="d" title="Benim deşifremi çalar">Deşifre</button><button data-src="o" title="Orijinal kaydı çalar">Orijinal</button><button data-src="c" title="Önce benim deşifrem, sonra aynı yer orijinal kayıttan (döngü seçiliyse o aralık, yoksa bulunduğun ölçü)">⇄ Karşılaştır</button></span>
+  <select id="tstem" aria-label="Orijinal kayıttan hangi kanal" title="Orijinal kayıttan hangi kanal çalsın (ayrılmış kanallar: notayı kulakla kontrol için)" hidden><option value="">Tüm kayıt</option><option value="bass">Yalnız bas</option><option value="guitar">Yalnız gitar</option><option value="other">Yalnız diğer</option><option value="piano">Yalnız piyano</option><option value="vocals">Yalnız vokal</option></select>
+  <span id="tlay" class="parts" role="group" aria-label="Çalınacak katmanlar" hidden><label class="chk"><input type="checkbox" id="la" checked> Akor</label><label class="chk"><input type="checkbox" id="lb" checked> Bas</label><label class="chk"><input type="checkbox" id="lm" checked> Melodi</label></span>
+  <label id="tbpmw" class="tsl"><span>Tempo</span><input id="bpm" type="range" min="50" max="200" step="2" value="96"><output id="bpmv">96 bpm</output></label>
+  <label id="trratew" class="tsl" hidden title="Deşifre de orijinal kayıt da bu hızda çalar; ses inceliği değişmez"><span>Hız</span><input id="trrate" type="range" min="0.5" max="1" step="0.05" value="1"><output id="trratev">%100</output></label>
+  <label id="trswingw" class="tsl" hidden title="Deşifreyi düz ya da swing (uzun-kısa sekizlik) çalar"><span>Swing</span><input id="trswing" type="range" min="0.5" max="0.66" step="0.02" value="0.5"><output id="trswingv">düz</output></label>
+ <div class="sub help tbhelp">▶ ya da boşluk: çal / durdur · iki kez boşluk: baştan. Sürgü ya da notanın üstündeki ölçü numaraları: konum — ölçü numaralarının üstünde <b>sürükle: döngü</b>, çift tık: döngüyü kaldır. Kırmızı çizgiyi tutup sürükleyebilirsin. Kaydırıcılarda fare tekerleği çalışır.</div>
+</div>
+
+<div id="recjob" class="note" hidden aria-live="polite"></div>
+<div class="tabs" role="tablist"><button id="tabA" role="tab" class="on">Akorlar</button><button id="tabS" role="tab">Solo</button><button id="tabG" role="tab">Kılavuz</button><button id="tabT" role="tab">Transkript</button></div>
+<div id="pageA">
+
+<div class="sub help" style="margin-top:8px">Boş vuruşa dokun: oraya ne gelebilir. Akora dokun ya da ⇄ bas: yerine ne geçebilir. + akoru kopyalayıp hemen yanına koyar, − siler. Akoru fareyle tutup başka vuruşa sürükleyebilirsin. Ölçüye çift tıkla: oradan çal.</div>
+<div class="sheet" id="sheet" aria-label="Şarkının ölçüleri, akorları ve notaları"></div>
+<div class="bar">
+  <button id="undo">↶ Geri al</button>
+  <button id="addbar">+ Buraya ölçü</button>
+  <button id="delbar">Ölçüyü sil</button>
+  <button id="copy">Kopyala</button>
+</div>
+<div id="msg" class="sub" style="margin-top:6px;min-height:22px"></div>
+
+<div id="panel">
+<div class="slot" id="where"></div>
+<div class="bar" style="margin-top:4px">
+  <button id="nextslot">Sonraki boş yer →</button>
+  <button id="move" hidden>Taşı</button>
+</div>
+<div class="sel" id="selbox">
+  <svg id="box" width="150" height="190" viewBox="0 0 150 190" role="img" aria-label="Akor şeması"></svg>
+  <div>
+    <div class="big" id="sn"></div>
+    <div class="rn" id="sr"></div>
+    <div id="sf" style="font-size:15px"></div>
+    <div class="sub" style="margin-top:10px">Nerede çalabilirsin</div>
+    <div class="pos" id="pos"></div>
+    <div class="sub" style="margin-top:10px" id="ss"></div>
+    <div class="notes" id="sc"></div>
+    <div class="bar"><button id="pone">▶ Akoru çal</button><button id="gosolo">Bu akorda solo çalış →</button></div>
+  </div>
+</div>
+
+<h2 id="pickh">Hocanın önerileri</h2>
+<div class="pick">
+  <div id="quick"></div>
+  <div id="aibox" hidden>
+    <div class="sub" style="margin:10px 0 6px">Claude’a sor: şarkının tamamına bakıp kendi önerilerini yapar</div>
+    <div class="bar" style="margin-top:0">
+      <input id="mood" type="text" placeholder="daha karanlık, sürpriz, Hicaz…" aria-label="İstediğin his" style="flex:1;min-width:180px">
+      <button id="ask">Claude’a sor</button>
+    </div>
+    <div id="aiout" class="sub" style="margin-top:8px"></div>
+    <div id="ai"></div>
+  </div>
+</div>
+
+<h2 id="allh">Tüm yollar</h2>
+<div class="sub help" id="allsub"></div>
+<div id="sug"></div>
+
+<h2>Sapta bas, akoru bulayım</h2>
+<div class="sub help">Perdelere dokunarak akoru kur; ne çaldığını söyleyeyim. Sapı sağa kaydırarak 17. perdeye kadar istediğin perdeyi seç. Aynı perdeye tekrar dokunmak ya da tel adına dokunmak o teli susturur (x); en soldaki sütun boş tel (0).</div>
+<div class="bar"><button id="fbload">Seçili akoru yükle</button><button id="fbclear">Temizle</button></div>
+<div class="board full" id="fb" style="overflow-x:auto"></div>
+<div class="sub" id="fbtxt" style="margin-top:6px"></div>
+<div id="fbres" style="margin-top:6px"></div>
+
+<details class="elle"><summary>Elle akor yaz</summary>
+<div class="bar">
+  <select id="ar" aria-label="Kök"></select>
+  <select id="aq" aria-label="Akor tipi"></select>
+  <button id="add">Seçili vuruşa koy</button>
+</div></details>
+</div>
+</div>
+<div id="pageS" hidden>
+<div class="sub" style="margin-top:12px">Solo: <b id="stitle" style="color:var(--ink)"></b></div>
+<div class="styles" id="styles"></div>
+<div class="note help" id="stydesc"></div>
+<div class="bar">
+  <label class="sub" for="slen">Uzunluk</label><select id="slen"><option value="1">1 ölçü</option><option value="2" selected>2 ölçü</option><option value="4">4 ölçü</option></select>
+  <label class="sub" for="spos">Pozisyon</label><select id="spos"></select>
+</div>
+<h2>Şarkının akorları</h2>
+<div class="sub help" style="margin-bottom:6px">Bir akora dokun: sapta o akorda basabileceklerini görürsün, solo fikirleri oradan başlar.</div>
+<div class="strip" id="strip"></div>
+<h2 id="boardh"></h2>
+<div class="legend help"><span><i style="background:#c1121f"></i>Kök</span><span><i style="background:#0b4f8a"></i>3. ve 7. (guide tone)</span><span><i style="background:#f2c14e"></i>Caz renkleri: 9, 11, 13, altere</span><span><i style="background:#e07a1f"></i>Blues notası</span><span><i style="border:1.5px solid var(--ink)"></i>5’li</span><span><i style="border:1px solid var(--mute)"></i>Geçiş</span><span><i style="border:1px dashed var(--red)"></i>Kaçın</span></div>
+<div class="bar"><button id="sview">Tüm sapı göster</button><button id="sclear" hidden>Cümleyi sapdan kaldır</button></div>
+<div class="board" id="board"></div>
+<div class="note" id="sumry"></div>
+<div id="rec" hidden>
+<h2>Kayıttaki solo</h2>
+<div class="sub" id="recsub"></div>
+<div class="bar"><button id="recprev">← Önceki</button><button id="recnext">Sonraki →</button></div>
+<div id="recph"></div>
+</div>
+<h2>Hocanın solo fikirleri</h2>
+<div class="sub" id="phsub"></div>
+<div class="bar"><button id="regen">↻ Yeni fikirler</button><button class="bandbtn">Bas + davul: açık</button><button id="sask" hidden>Claude’dan bu tarzda solo</button></div>
+<div id="saskmsg" class="sub" style="margin-top:6px"></div>
+<div class="sub help" style="margin-top:8px">▶ üstteki çubukta seçili fikri çalar (seçili yoksa ilkini). Tab: üstte akorlar, altta sayım (1 & 2 &). Her “---” bir 16’lık. Yeşil başlangıç, kırmızı bitiş, h = hammer-on.</div>
+<div id="phr"></div>
+</div>
+<div id="pageG" hidden>
+<div class="sub help" style="margin-top:12px">Bir standardın armonisini hikâye gibi oku: hangi akor “ev”, hangisi “hazırlık”, hangisi “gerilim”; ton nerede değişiyor, her adımda ne çalmalısın.</div>
+<div class="gl" id="glist"></div>
+<h2 id="gtitle"></h2>
+<div class="note" id="gintro"></div>
+<div class="bar"><button id="gopen" title="Sana ait bir kopya açar (varsa var olanı); akorlarını değiştirip Solo’da üzerine çalabilirsin">Şarkılarıma al →</button></div>
+<div class="seg" role="tablist" id="gseg"><button data-v="c" role="tab">Akorlar</button><button data-v="b" role="tab">Bas</button><button data-v="m" role="tab">Melodi</button></div>
+<div class="sub help" id="ghint" style="margin-top:6px"></div>
+<div id="gpart" class="trsheet"></div>
+<div class="roles">
+<div class="role" style="background:var(--evbg);border-color:var(--ev)"><b style="color:var(--ev)">Ev</b>Dinlenme, varış. I, i, vi, iii</div>
+<div class="role" style="background:var(--hzbg);border-color:var(--hz)"><b style="color:var(--hz)">Hazırlık</b>Yola çıkış. ii, IV, iv</div>
+<div class="role" style="background:var(--grbg);border-color:var(--gr)"><b style="color:var(--gr)">Gerilim</b>Eve çeker. V7 ve ikameleri</div>
+<div class="role" style="background:var(--rkbg);border-color:var(--rk)"><b style="color:var(--rk)">Renk</b>Ödünç, geçiş, sürpriz</div>
+</div>
+<h2>Yol haritası</h2>
+<div class="sub help">Her kutu bir akor; genişliği kaç vuruş sürdüğünü gösterir. Alttaki renkli şerit o an hangi tonda olduğumuzu söyler. Kutuya dokun: dinle ve açıklamasına git.</div>
+<div class="gm" id="gmap"></div>
+<h2>Adım adım: ne yapıyoruz?</h2>
+<div id="gsteps"></div>
+<details style="margin-top:18px"><summary class="sub" style="cursor:pointer">Nota kağıdı görünümü (derece ve mod etiketleriyle)</summary>
+<div class="gsheet" id="gsheet"></div>
+<div class="abbr">Mod kısaltmaları: İyon = İyonyen (majör) · Dor = Doryen · Fri = Frijyen · Lid = Lidyen · Mix = Miksolidyen · Aeol = Aeolyen (doğal minör) · Lok = Lokriyen · Lok♮2 = Lokriyen ♮2 · Hicaz = Frijyen dominant · LidDom = Lidyen dominant · Alt = Altere · MelMin = Melodik minör · Dim = tam-yarım azaltılmış</div>
+</details>
+</div>
+<div id="pageT" hidden>
+<div class="sub help" style="margin-top:12px">Bir şarkı yükle: <b>ana melodiyi</b> (söylenen yerler ve sololar), <b>bas hattını</b> ve <b>akorları</b> çıkarırım. Sonuç burada durur; yanlış akorları düzeltip beğenince <b>Şarkılarıma kaydet</b> ile Akorlar ve Solo sayfalarında kullanırsın.</div>
+<div class="bar"><button id="recbtn" class="pri">+ Şarkı yükle (mp3, wav, m4a…)</button><input type="file" id="recfile" accept="audio/*,.mp3,.wav,.m4a,.flac,.ogg,.aac,.aiff,.opus,.json,application/json" hidden></div>
+<div class="sub help" style="font-size:12px;margin-top:6px">Bilgisayarda <b>npm run app</b> açıkken çalışır. Bir şarkı birkaç dakikadan yarım saate kadar sürebilir; sayfayı kapatsan da devam eder. Daha önce çıkarılmış bir <b>.akor.json</b> da seçebilirsin.</div>
+<div id="trempty" class="note" hidden>Soldaki menüde <b>Deşifreler</b>’den birini seç ya da yukarıdan yeni bir şarkı yükle.</div>
+<div id="trview" hidden>
+<h2 id="trtitle" class="trh"></h2>
+<div class="sub" id="trsub"></div>
+<div class="bar"><button id="trsave">Şarkılarıma kaydet</button><button id="trupd" hidden title="Bu deşifredeki düzeltmelerini Şarkılarım’daki kopyaya da işler">⟳ Kopyayı güncelle</button><select id="trpdf" aria-label="PDF olarak çıkar" title="Yazdırma penceresinde “PDF olarak kaydet”i seç"><option value="">⤓ PDF…</option><option value="lead">Lead sheet (akor + melodi)</option><option value="mel">Melodi: nota + tab</option><option value="bass">Bas: nota + tab</option></select></div>
+<div id="trmsg" class="sub" aria-live="polite" style="min-height:20px;margin-top:4px"></div>
+<div class="seg" role="tablist" id="trseg"><button data-v="c" role="tab">Akorlar</button><button data-v="b" role="tab">Bas</button><button data-v="m" role="tab">Melodi ve sololar</button></div>
+<div class="sub help" id="trhint" style="margin-top:6px"></div>
+<button id="trchk" class="chkbtn" hidden></button>
+<div id="trsheet" class="trsheet"></div>
+<div id="trzoom" class="tred" hidden role="dialog" aria-label="Vuruşu büyüt">
+ <div class="tredh"><span class="zmnav"><button id="zmprev" aria-label="Önceki vuruş">‹</button><b id="zmw"></b><button id="zmnext" aria-label="Sonraki vuruş">›</button></span><button id="zmx" aria-label="Kapat">✕</button></div>
+ <div class="bar" style="margin-top:6px"><span class="zmdiv" id="zmdiv" role="group" aria-label="Vuruşun bölünmesi"><button data-st="1">16’lık</button><button data-st="1.333">Triyole</button><button data-st="0.5">32’lik</button></span>
+  <button id="zmplay" class="pri" title="Üst çubukta seçili olanı çalar: deşifre, orijinal ya da sırayla">▶ Dinle</button><select id="zmlen" aria-label="Ne kadar çalınsın"><option value="1">bu vuruş</option><option value="2">bu + sonraki</option><option value="4">bu ölçü</option></select><button id="zmpk" aria-pressed="true" title="Çalınan notaları piyano klavyesinde ve gitar sapında göster">🎹 Piyano · gitar</button></div>
+ <div id="pk" class="pk"><canvas id="pkc" height="180" aria-label="Piyano: düşen notalar ve basılan tuşlar"></canvas><div id="pkt" class="sub"></div><div id="pkn"></div></div>
+ <div class="sub" id="zmn" style="font-size:12px;margin-top:4px"></div>
+ <div class="sub help" style="font-size:12px">Fare tekerleği: ızgarada önceki / sonraki vuruş; seçili notanın sütununda perde (Shift ile süre).</div>
+ <div class="bar" id="zmchk" hidden style="margin-top:4px"><button id="zmcp" aria-label="Önceki şüpheli yer">‹ şüpheli</button><button id="zmcn" aria-label="Sonraki şüpheli yer">şüpheli ›</button><button id="zmcok" title="Bu vuruştaki şüphe işaretini kaldır">Sorun yok</button></div>
+ <div id="zmgrid" class="zmgrid"></div>
+ <div class="bar" id="zmsel" style="margin-top:6px"><button data-zm="up" title="Yarım ses tiz">▲</button><button data-zm="dn" title="Yarım ses pes">▼</button><button data-zm="o+">Oktav ↑</button><button data-zm="o-">Oktav ↓</button><button data-zm="l" title="Biraz erken">← Erken</button><button data-zm="r" title="Biraz geç">Geç →</button><button data-zm="d-">Kısalt</button><button data-zm="d+">Uzat</button><button data-zm="noch" id="zmnoch">Akoru kaldır</button><button data-zm="del">Sil</button></div>
+ <div class="bar" style="margin-top:6px"><button data-zm="undo" id="zmundo">↶ Geri al</button></div>
+</div>
+<div id="tred" class="tred" hidden role="dialog" aria-label="Akoru düzelt">
+ <div class="tredh"><b id="tredw"></b><button id="tredx" aria-label="Kapat">✕</button></div>
+ <div class="sub" id="tredn"></div>
+ <div class="bar" id="tredq" style="margin-top:6px"></div>
+ <div class="bar" style="margin-top:6px"><select id="tredr" aria-label="Kök"></select><select id="tredt" aria-label="Akor tipi"></select><button id="tredput" class="pri">Buraya koy</button><button id="tredplay">Dinle</button><button id="tredel">Değişimi sil</button></div>
+</div>
+</div>
+</div>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/band.js"></script>
+<script src="js/core.js"></script>
+<script src="js/ai.js"></script>
+<script src="js/solo.js"></script>
+<script src="js/notation.js"></script>
+<script src="js/layers.js"></script>
+<script src="js/transcription.js"></script>
+<script src="js/fretboard-input.js"></script>
+<script src="js/guide.js"></script>
+<script src="js/guide-map.js"></script>
+<script src="js/transport.js"></script>
+<script src="js/pianoview.js"></script>
+<script src="js/keys.js"></script>
+<script src="js/config.js"></script>
+<script src="js/cloud.js"></script>
+<script src="js/init.js"></script>
+</body>
+</html>

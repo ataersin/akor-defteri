@@ -1,0 +1,23 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "akor-defteri-app",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "app"
+      ],
+      "port": 3000
+    },
+    {
+      "name": "akor-defteri",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev"
+      ],
+      "port": 3000
+    }
+  ]
+}

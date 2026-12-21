@@ -1,0 +1,11 @@
+{
+  "name": "akor-defteri",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Caz gitar akor, solo ve armoni çalışma uygulaması",
+  "scripts": {
+    "app": "tools\\transcribe\\.venv\\Scripts\\python tools/transcribe/server.py",
+    "dev": "npx --yes serve -l 3000 .",
+    "transcribe": "tools\\transcribe\\.venv\\Scripts\\python tools/transcribe/transcribe.py"
+  }
+}
