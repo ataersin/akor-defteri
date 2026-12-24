@@ -10,5 +10,5 @@ if errorlevel 1 (
   exit /b 1
 )
 echo.
-echo Artik baslat.cmd dosyasina cift tiklayarak acabilirsin.
+echo Artik masaustundeki "Akor Defteri" simgesine cift tiklayarak acabilirsin.
 if not defined AKOR_TEST pause

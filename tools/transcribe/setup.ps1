@@ -55,5 +55,6 @@ if (Test-Path ornek) {
     if (-not (Test-Path (Join-Path $dir $f.Name))) { Copy-Item $f.FullName -Destination $dir }
   }
 }
+try { & (Join-Path $PSScriptRoot '..\kisayol.ps1') } catch { Write-Host "Masaustu kisayolu yapilamadi ($_). baslat.cmd ile acabilirsin." }
 Write-Host ""
 Write-Host 'Kurulum tamam.'
