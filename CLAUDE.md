@@ -8,7 +8,7 @@ Kullanıcı telefondan ve bilgisayardan kullanıyor: her değişiklik 380 px gen
   Kullanıcının PowerShell’i `npm run …` (npm.ps1) betiğini engelliyor; yürütme ilkesini değiştirme, `baslat.cmd` / `npm.cmd` kullan.
 - `npm run dev` → yalnızca statik sunucu (deşifre ve kayıt dinleme yok).
 - Dosyayı çift tıklayarak açmak yetmez (`fetch` ile ses örnekleri yükleniyor).
-- **Başkasına vermek** (ör. babası, kendi bilgisayarında): `py -3 tools/paketle.py` → `paket/AkorDefteri.zip` (yalnız program + `ORNEK` şarkılar). Karşı taraf `kur.cmd` (bir kez), sonra `baslat.cmd`; anlatımı `KURULUM.md`. Program değişince zip yeniden üretilmeli.
+- **Başkasına vermek** (ör. babası, kendi bilgisayarında): `py -3 tools/paketle.py` → `paket/AkorDefteri.zip` (yalnız program + `ORNEK` şarkılar). Karşı taraf `kur.cmd` (bir kez), sonra `baslat.cmd`; anlatımı `KURULUM.md`. Program değişince zip yeniden üretilmeli. Herkese açık GitHub (https://github.com/ataersin/akor-defteri, `gh` kurulu): `py -3 tools/paketle.py --acik` (telifli şarkı yok) → yeni sürüm `gh release create vX paket/AkorDefteri-acik.zip`; Yiğidim'li zip yalnız Drive ile babasına.
 - Derleme adımı yok: düz HTML + CSS + klasik `<script>` dosyaları.
 
 ## Mimari
