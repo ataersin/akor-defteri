@@ -85,7 +85,7 @@ $('recfile').onchange=async()=>{const f=$('recfile').files[0];$('recfile').value
 let LIB=[],TR=null;
 const mineOf=id=>Object.values(SONGS).find(s=>s.src&&s.src.id==id);
 function trMsg(s){$('trmsg').textContent=s;clearTimeout(trMsg.t);trMsg.t=setTimeout(()=>$('trmsg').textContent='',6000);}
-async function loadLib(){try{const r=await fetch('/api/songs',{cache:'no-store'});if(!r.ok)throw 0;LIB=await r.json();}catch(e){LIB=null}renderLib();}
+async function loadLib(n=0){try{const r=await fetch('/api/songs',{cache:'no-store'});if(!r.ok)throw 0;LIB=await r.json();}catch(e){LIB=null;if(n<15){clearTimeout(loadLib.t);loadLib.t=setTimeout(()=>loadLib(n+1),3000);}}renderLib();} // sunucu geç açıldıysa 45 sn boyunca yeniden dener
 function renderLib(){const box=$('lib');if(!box)return;$('trempty').hidden=!!TR;
  if(LIB==null){box.innerHTML='<div class="sub" style="font-size:12px">Deşifreler bu bilgisayarda saklanıyor; görmek için uygulamayı bilgisayarda aç (baslat.cmd). Şarkılarına attıkların her yerde Şarkılarım’da.</div>';return}
  if(!LIB.length){box.innerHTML='<div class="sub" style="font-size:12px">Henüz deşifre yok. Transkript sayfasından bir şarkı yükle.</div>';return}
@@ -94,6 +94,7 @@ function renderLib(){const box=$('lib');if(!box)return;$('trempty').hidden=!!TR;
   return `<button data-lib="${esc(x.id)}" class="${TR&&TR.id==x.id&&location.hash=='#transkript'?'on':''}"><b>${esc(x.title||'Kayıt')}</b><i>${esc(bits.join(' · '))}</i></button>`}).join('');}
 $('lib').onclick=e=>{const b=e.target.closest('[data-lib]');if(!b)return;if(location.hash!='#transkript')location.hash='transkript';closeDrawer();trOpen(b.dataset.lib);};
 function trRoute(on){songTone(on&&TR&&TR.doc.tone&&TR.doc.tone.eq);if(on){loadLib();if(!TR){try{const id=localStorage.getItem('akorTR');if(id)trOpen(id,true);}catch(e){}}}else $('tred').hidden=true;}
+loadLib(); // menüdeki Deşifreler listesi açılışta da dolsun (yalnız Transkript sayfasında yükleniyordu)
 
 // ---- Transkript görünümü: her ölçüde akorlar (vuruş vuruş), melodi ve bas notaları
 async function trOpen(id,quiet){let v;try{const r=await fetch('/api/songs/'+id,{cache:'no-store'});if(!r.ok)throw 0;v=await r.json();}

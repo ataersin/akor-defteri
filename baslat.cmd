@@ -7,6 +7,5 @@ if not exist "tools\transcribe\.venv\Scripts\python.exe" (
   pause
   exit /b 1
 )
-start "" cmd /c "timeout /t 2 >nul & start http://localhost:3000"
-"tools\transcribe\.venv\Scripts\python.exe" tools\transcribe\server.py
+"tools\transcribe\.venv\Scripts\python.exe" tools\transcribe\server.py --ac
 pause

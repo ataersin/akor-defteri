@@ -331,6 +331,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--port", type=int, default=3000)
     ap.add_argument("--lan", action="store_true", help="aynı Wi-Fi'deki telefondan erişime aç (0.0.0.0)")
+    ap.add_argument("--ac", action="store_true", help="sunucu hazır olunca tarayıcıda aç (baslat.cmd)")
     a = ap.parse_args()
     OUT.mkdir(exist_ok=True)
     threading.Thread(target=worker, daemon=True).start()
@@ -339,6 +340,9 @@ def main() -> None:
     print(f"Akor Defteri: http://localhost:{a.port}  (kayıt deşifresi açık)", flush=True)
     if a.lan:
         print("Uyarı: aynı ağdaki herkes bu sunucuya erişebilir.", flush=True)
+    if a.ac:  # tarayıcı ancak sunucu dinlemeye başlayınca açılır (yavaş bilgisayarda sayfa boş/erişilemez açılmasın)
+        import webbrowser
+        threading.Timer(0.3, webbrowser.open, (f"http://localhost:{a.port}",)).start()
     srv.serve_forever()
 
 
