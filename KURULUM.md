@@ -14,7 +14,7 @@ Yarıda kalırsa `kur.cmd` dosyasını yeniden çalıştır.
 2. Menüden **Transkript** → **Şarkı yükle** → şarkını seç.
 3. Bitince deşifre listede açılır. Bir şarkı, bilgisayarın hızına göre birkaç dakikadan bir saate kadar sürebilir.
 
-**Yiğidim Aslanım** hazır gelir: **Transkript** sayfasındaki listede, hem deşifresi hem orijinal kaydıyla.
+Pakette hazır şarkı varsa (ör. **Yiğidim Aslanım**) **Transkript** sayfasındaki listede görünür.
 
 Şarkılar ve deşifreler yalnız bu bilgisayarda kalır, internete yüklenmez.
 
